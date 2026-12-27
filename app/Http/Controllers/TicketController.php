@@ -21,9 +21,19 @@ class TicketController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
-        //
+        $validated = $request->validate([
+            'client_id'   => ['required', 'integer', 'exists:clients,id'],
+            'title'       => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'priority'    => ['sometimes', 'string', 'in:low,medium,high'],
+        ]);
+
+        $ticket = Ticket::create($validated);
+        $ticket->load('client');
+
+        return response()->json($ticket, 201);
     }
 
     /**
