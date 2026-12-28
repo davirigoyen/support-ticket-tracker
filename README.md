@@ -1,58 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Support Ticket Tracker API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+RESTful API built with **PHP 8**, **Laravel**, and **MySQL** to manage clients, support tickets, and ticket comments.
 
-## About Laravel
+## Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Backend:** PHP 8.5, Laravel
+- **Database:** MySQL
+- **Architecture:** RESTful API (`apiResource` with `shallow()` nesting)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Main Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Full CRUD for **Clients**, **Tickets**, and **Ticket Comments**
+- Route Model Binding & standardized HTTP status codes (`200`, `201`, `204`, `404`, `422`)
+- Partial updates (`PATCH`) using `sometimes` validation rules
+- Eager loading of relationships (`client`, `assignee`) on ticket responses
+- Foreign key constraints (`nullOnDelete` for `assigned_to`)
 
-## Learning Laravel
+## API Endpoints
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Clients
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/clients` | List all clients |
+| `POST` | `/api/clients` | Create a new client |
+| `GET` | `/api/clients/{client}` | Get a single client |
+| `PUT/PATCH` | `/api/clients/{client}` | Update a client |
+| `DELETE` | `/api/clients/{client}` | Delete a client |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Tickets
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/tickets` | List all tickets (with `client` and `assignee`) |
+| `POST` | `/api/tickets` | Create a new ticket |
+| `GET` | `/api/tickets/{ticket}` | Get a single ticket |
+| `PUT/PATCH` | `/api/tickets/{ticket}` | Update a ticket (`status`, `priority`, `assigned_to`, etc.) |
+| `DELETE` | `/api/tickets/{ticket}` | Delete a ticket |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Comments (`shallow` nested)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/tickets/{ticket}/comments` | List comments for a ticket |
+| `POST` | `/api/tickets/{ticket}/comments` | Add a comment to a ticket |
+| `GET` | `/api/comments/{comment}` | Get a single comment |
+| `PUT/PATCH` | `/api/comments/{comment}` | Update a comment |
+| `DELETE` | `/api/comments/{comment}` | Delete a comment |
 
-## Agentic Development
+## Local Setup
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1. Clone the repository and install dependencies:
+   ```bash
+   git clone https://github.com/davirigoyen/support-ticket-tracker
+   cd support-ticket-tracker
+   composer install
+   ```
+
+2. Configure environment and database:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   php artisan migrate
+   ```
+
+3. Start the development server:
+   ```bash
+   php artisan serve
+   ```
+
+## Quick Test (`curl`)
 
 ```bash
-composer require laravel/boost --dev
+# Create a ticket
+curl -i -X POST [http://127.0.0.1:8000/api/tickets](http://127.0.0.1:8000/api/tickets) \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":1,"title":"Login error","description":"500 error in production","priority":"high"}'
 
-php artisan boost:install
+# Update ticket status
+curl -i -X PATCH [http://127.0.0.1:8000/api/tickets/1](http://127.0.0.1:8000/api/tickets/1) \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"in_progress","assigned_to":null}'
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
